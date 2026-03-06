@@ -5,10 +5,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Register() {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-background relative">
+      <div className="absolute top-4 left-4 z-50">
+        <ThemeToggle />
+      </div>
       {/* Right side - Form (Swapped for Register to add visual variety) */}
       <div className="flex items-center justify-center p-8 order-2 lg:order-1">
         <motion.div 
