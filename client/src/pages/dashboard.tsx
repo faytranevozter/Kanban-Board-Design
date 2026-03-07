@@ -61,6 +61,27 @@ const users = [
   { name: "Alice Brown", email: "alice@company.com", avatar: "/avatars/04.png" },
 ];
 
+const mockComments = [
+  {
+    id: "c1",
+    user: users[1],
+    text: "I've started the preliminary research. Will share the document by EOD.",
+    timestamp: "2 hours ago"
+  },
+  {
+    id: "c2",
+    user: users[0],
+    text: "Great! Please make sure to include the pricing analysis for competitor B.",
+    timestamp: "1 hour ago"
+  },
+  {
+    id: "c3",
+    user: users[1],
+    text: "Noted. I'll add a section specifically for that.",
+    timestamp: "45 minutes ago"
+  }
+];
+
 const initialTasks = [
   { id: "1", columnId: "todo", title: "Competitor Research for V2", priority: "High", risk: "High", dueDate: "2026-03-20T10:00", tags: ["Research", "Design"], assignees: [users[0], users[1]], comments: 3, attachments: 1, description: "Perform deep analysis on key features of competitors A and B." },
   { id: "2", columnId: "todo", title: "Update API Documentation", priority: "Low", risk: "Low", dueDate: "2026-03-25T14:30", tags: ["Dev", "Docs"], assignees: [users[2]], comments: 0, attachments: 0, description: "Update /v2/auth endpoints to reflect recent schema changes." },
@@ -491,6 +512,31 @@ export default function Dashboard() {
                     <p className="text-sm text-foreground/80 leading-relaxed">
                       {selectedTask.description || "No description provided for this task."}
                     </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <MessageSquare size={16} />
+                    <span className="text-xs font-semibold uppercase tracking-wider">Comments</span>
+                  </div>
+                  <div className="space-y-6">
+                    {mockComments.map((comment) => (
+                      <div key={comment.id} className="flex gap-4">
+                        <Avatar className="h-8 w-8 shrink-0">
+                          <AvatarFallback>{comment.user.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold">{comment.user.name}</span>
+                            <span className="text-[10px] text-muted-foreground">{comment.timestamp}</span>
+                          </div>
+                          <div className="text-sm text-foreground/80 bg-muted/30 p-3 rounded-lg border border-border/50">
+                            {comment.text}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
