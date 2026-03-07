@@ -13,8 +13,40 @@ export default function Register() {
       <div className="absolute top-4 left-4 z-50">
         <ThemeToggle />
       </div>
-      {/* Right side - Form (Swapped for Register to add visual variety) */}
-      <div className="flex items-center justify-center p-8 order-2 lg:order-1">
+      
+      {/* Branding Side */}
+      <div className="hidden lg:flex flex-col justify-between p-12 bg-card border-r border-border relative overflow-hidden">
+        <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
+        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+        <div className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-purple-500/20 blur-[120px] pointer-events-none" />
+        
+        <div className="relative z-10">
+          <Link href="/">
+            <div className="flex items-center gap-2 text-2xl font-bold text-foreground cursor-pointer">
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
+              </div>
+              TaskFlow
+            </div>
+          </Link>
+        </div>
+
+        <div className="relative z-10 max-w-md">
+          <h1 className="text-4xl font-bold mb-6 leading-tight">
+            Boost your team's productivity by 300%.
+          </h1>
+          <p className="text-muted-foreground text-lg">
+            One tool to organize everything. From the first brilliant idea to a successful launch.
+          </p>
+        </div>
+
+        <div className="relative z-10">
+          <p className="text-sm text-muted-foreground">© 2026 TaskFlow Inc. All Rights Reserved.</p>
+        </div>
+      </div>
+
+      {/* Form Side */}
+      <div className="flex items-center justify-center p-8">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -29,52 +61,52 @@ export default function Register() {
                 </div>
                 TaskFlow
               </div>
-              <CardTitle className="text-3xl font-bold">Buat Akun</CardTitle>
+              <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
               <CardDescription className="text-base mt-2">
-                Mulai atur pekerjaan Anda hari ini. Gratis 14 hari percobaan.
+                Start organizing your work today. Free 14-day trial.
               </CardDescription>
             </CardHeader>
             <CardContent className="px-0 space-y-6">
               <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">Nama Depan</Label>
+                    <Label htmlFor="firstName">First Name</Label>
                     <Input 
                       id="firstName" 
-                      placeholder="Budi" 
+                      placeholder="John" 
                       className="h-12 bg-background"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Nama Belakang</Label>
+                    <Label htmlFor="lastName">Last Name</Label>
                     <Input 
                       id="lastName" 
-                      placeholder="Santoso" 
+                      placeholder="Doe" 
                       className="h-12 bg-background"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Kerja</Label>
+                  <Label htmlFor="email">Work Email</Label>
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="budi@perusahaan.com" 
+                    placeholder="john@company.com" 
                     className="h-12 bg-background"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Kata Sandi</Label>
+                  <Label htmlFor="password">Password</Label>
                   <Input 
                     id="password" 
                     type="password" 
-                    placeholder="Minimal 8 karakter" 
+                    placeholder="At least 8 characters" 
                     className="h-12 bg-background"
                   />
                 </div>
                 <Link href="/dashboard">
                   <Button className="w-full h-12 text-base font-medium mt-2" size="lg">
-                    Buat Akun Gratis
+                    Create Free Account
                   </Button>
                 </Link>
               </form>
@@ -84,7 +116,7 @@ export default function Register() {
                   <div className="w-full border-t border-border"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="bg-background px-2 text-muted-foreground">Atau daftar dengan</span>
+                  <span className="bg-background px-2 text-muted-foreground">Or sign up with</span>
                 </div>
               </div>
 
@@ -107,45 +139,14 @@ export default function Register() {
               </div>
 
               <div className="text-center text-sm text-muted-foreground mt-6">
-                Sudah punya akun?{" "}
+                Already have an account?{" "}
                 <Link href="/" className="text-primary hover:underline font-medium">
-                  Masuk di sini
+                  Log in here
                 </Link>
               </div>
             </CardContent>
           </Card>
         </motion.div>
-      </div>
-
-      {/* Left side - Branding (Order 2 on desktop) */}
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-card border-l border-border relative overflow-hidden order-1 lg:order-2">
-        <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
-        <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
-        <div className="absolute -bottom-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-purple-500/20 blur-[120px] pointer-events-none" />
-        
-        <div className="relative z-10 flex justify-end">
-          <Link href="/">
-            <div className="flex items-center gap-2 text-2xl font-bold text-foreground cursor-pointer">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
-              </div>
-              TaskFlow
-            </div>
-          </Link>
-        </div>
-
-        <div className="relative z-10 max-w-md ml-auto text-right">
-          <h1 className="text-4xl font-bold mb-6 leading-tight">
-            Tingkatkan produktivitas tim Anda hingga 300%.
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Satu alat untuk mengatur semuanya. Dari ide brilian pertama hingga peluncuran yang sukses.
-          </p>
-        </div>
-
-        <div className="relative z-10 text-right">
-          <p className="text-sm text-muted-foreground">© 2026 TaskFlow Inc.</p>
-        </div>
       </div>
     </div>
   );

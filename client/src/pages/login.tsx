@@ -32,15 +32,15 @@ export default function Login() {
 
         <div className="relative z-10 max-w-md">
           <h1 className="text-4xl font-bold mb-6 leading-tight">
-            Kelola proyek Anda dengan alur kerja yang lebih baik.
+            Manage your projects with a better workflow.
           </h1>
           <p className="text-muted-foreground text-lg">
-            Bergabunglah dengan ribuan tim yang menggunakan TaskFlow untuk merencanakan, melacak, dan merilis perangkat lunak terbaik mereka.
+            Join thousands of teams using TaskFlow to plan, track, and release their best software.
           </p>
         </div>
 
         <div className="relative z-10">
-          <p className="text-sm text-muted-foreground">© 2026 TaskFlow Inc. Hak Cipta Dilindungi.</p>
+          <p className="text-sm text-muted-foreground">© 2026 TaskFlow Inc. All Rights Reserved.</p>
         </div>
       </div>
 
@@ -60,9 +60,9 @@ export default function Login() {
                 </div>
                 TaskFlow
               </div>
-              <CardTitle className="text-3xl font-bold">Selamat Datang</CardTitle>
+              <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
               <CardDescription className="text-base mt-2">
-                Masuk ke akun Anda untuk melanjutkan pekerjaan.
+                Log in to your account to continue working.
               </CardDescription>
             </CardHeader>
             <CardContent className="px-0 space-y-6">
@@ -72,15 +72,15 @@ export default function Login() {
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="nama@perusahaan.com" 
+                    placeholder="name@company.com" 
                     className="h-12 bg-background"
                   />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Kata Sandi</Label>
+                    <Label htmlFor="password">Password</Label>
                     <Link href="#" className="text-sm text-primary hover:underline font-medium">
-                      Lupa sandi?
+                      Forgot password?
                     </Link>
                   </div>
                   <Input 
@@ -92,7 +92,7 @@ export default function Login() {
                 </div>
                 <Link href="/dashboard">
                   <Button className="w-full h-12 text-base font-medium mt-2" size="lg">
-                    Masuk
+                    Log In
                   </Button>
                 </Link>
               </form>
@@ -102,7 +102,7 @@ export default function Login() {
                   <div className="w-full border-t border-border"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="bg-background px-2 text-muted-foreground">Atau lanjutkan dengan</span>
+                  <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
                 </div>
               </div>
 
@@ -125,9 +125,9 @@ export default function Login() {
               </div>
 
               <div className="text-center text-sm text-muted-foreground mt-6">
-                Belum punya akun?{" "}
+                Don't have an account?{" "}
                 <Link href="/register" className="text-primary hover:underline font-medium">
-                  Daftar sekarang
+                  Sign up now
                 </Link>
               </div>
             </CardContent>

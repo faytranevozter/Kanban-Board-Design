@@ -23,7 +23,9 @@ import {
   Tag,
   User,
   Trash2,
-  CalendarDays
+  CalendarDays,
+  ShieldAlert,
+  Search as SearchIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,29 +43,38 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 // Mock Data
 const initialColumns = [
-  { id: "todo", title: "Akan Dikerjakan", color: "bg-slate-500/20 text-slate-400 border-slate-500/30" },
-  { id: "in-progress", title: "Sedang Dikerjakan", color: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
-  { id: "review", title: "Dalam Ulasan", color: "bg-amber-500/20 text-amber-400 border-amber-500/30" },
-  { id: "done", title: "Selesai", color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" }
+  { id: "todo", title: "To Do", color: "bg-slate-500/20 text-slate-400 border-slate-500/30" },
+  { id: "in-progress", title: "In Progress", color: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
+  { id: "review", title: "In Review", color: "bg-amber-500/20 text-amber-400 border-amber-500/30" },
+  { id: "done", title: "Done", color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" }
+];
+
+const users = [
+  { name: "John Doe", email: "john@company.com", avatar: "/avatars/01.png" },
+  { name: "Jane Smith", email: "jane@company.com", avatar: "/avatars/02.png" },
+  { name: "Bob Wilson", email: "bob@company.com", avatar: "/avatars/03.png" },
+  { name: "Alice Brown", email: "alice@company.com", avatar: "/avatars/04.png" },
 ];
 
 const initialTasks = [
-  { id: "1", columnId: "todo", title: "Riset Kompetitor untuk V2", priority: "High", tags: ["Research", "Design"], assignees: ["/avatars/01.png", "/avatars/02.png"], comments: 3, attachments: 1, description: "Lakukan analisis mendalam terhadap fitur-fitur utama kompetitor A dan B." },
-  { id: "2", columnId: "todo", title: "Update Dokumentasi API", priority: "Low", tags: ["Dev", "Docs"], assignees: ["/avatars/03.png"], comments: 0, attachments: 0, description: "Perbarui endpoint /v2/auth untuk mencerminkan perubahan skema terbaru." },
-  { id: "3", columnId: "in-progress", title: "Implementasi Authentication Oauth2", priority: "High", tags: ["Backend", "Security"], assignees: ["/avatars/01.png", "/avatars/04.png"], comments: 12, attachments: 3, description: "Gunakan library Passport.js untuk integrasi Google dan GitHub OAuth." },
-  { id: "4", columnId: "in-progress", title: "Desain Halaman Landing Page", priority: "Medium", tags: ["Design", "UI"], assignees: ["/avatars/02.png"], comments: 5, attachments: 8, description: "Buat desain responsif dengan fokus pada conversion rate." },
-  { id: "5", columnId: "review", title: "Memperbaiki Bug di Safari", priority: "High", tags: ["Bug", "Frontend"], assignees: ["/avatars/03.png"], comments: 2, attachments: 1, description: "Z-index issue pada mobile navigation menu di browser Safari iOS." },
-  { id: "6", columnId: "done", title: "Setup CI/CD Pipeline", priority: "High", tags: ["DevOps"], assignees: ["/avatars/04.png"], comments: 0, attachments: 0, description: "Konfigurasi GitHub Actions untuk deployment otomatis ke staging." },
+  { id: "1", columnId: "todo", title: "Competitor Research for V2", priority: "High", risk: "High", dueDate: "2026-03-20T10:00", tags: ["Research", "Design"], assignees: [users[0], users[1]], comments: 3, attachments: 1, description: "Perform deep analysis on key features of competitors A and B." },
+  { id: "2", columnId: "todo", title: "Update API Documentation", priority: "Low", risk: "Low", dueDate: "2026-03-25T14:30", tags: ["Dev", "Docs"], assignees: [users[2]], comments: 0, attachments: 0, description: "Update /v2/auth endpoints to reflect recent schema changes." },
+  { id: "3", columnId: "in-progress", title: "Implement OAuth2 Authentication", priority: "High", risk: "Highest", dueDate: "2026-03-15T09:00", tags: ["Backend", "Security"], assignees: [users[0], users[3]], comments: 12, attachments: 3, description: "Use Passport.js library for Google and GitHub OAuth integration." },
+  { id: "4", columnId: "in-progress", title: "Landing Page Design", priority: "Medium", risk: "Medium", dueDate: "2026-03-18T16:00", tags: ["Design", "UI"], assignees: [users[1]], comments: 5, attachments: 8, description: "Create responsive design with focus on conversion rate." },
+  { id: "5", columnId: "review", title: "Fix Safari Bug", priority: "High", risk: "Medium", dueDate: "2026-03-12T11:00", tags: ["Bug", "Frontend"], assignees: [users[2]], comments: 2, attachments: 1, description: "Z-index issue on mobile navigation menu in Safari iOS browser." },
+  { id: "6", columnId: "done", title: "Setup CI/CD Pipeline", priority: "High", risk: "Low", dueDate: "2026-03-05T08:00", tags: ["DevOps"], assignees: [users[3]], comments: 0, attachments: 0, description: "Configure GitHub Actions for automatic deployment to staging." },
 ];
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState(initialTasks);
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newTask, setNewTask] = useState({ title: '', columnId: 'todo', priority: 'Medium', description: '' });
+  const [newTask, setNewTask] = useState<any>({ title: '', columnId: 'todo', priority: 'Medium', risk: 'Not sure', dueDate: '', description: '', assignees: [] });
 
   const handleAddTask = () => {
     if (!newTask.title) return;
@@ -71,13 +82,21 @@ export default function Dashboard() {
       id: Math.random().toString(36).substr(2, 9),
       ...newTask,
       tags: ["New"],
-      assignees: ["/avatars/01.png"],
       comments: 0,
       attachments: 0
     };
     setTasks([...tasks, task]);
     setIsAddModalOpen(false);
-    setNewTask({ title: '', columnId: 'todo', priority: 'Medium', description: '' });
+    setNewTask({ title: '', columnId: 'todo', priority: 'Medium', risk: 'Not sure', dueDate: '', description: '', assignees: [] });
+  };
+
+  const toggleMember = (user: any) => {
+    const exists = newTask.assignees.find((a: any) => a.email === user.email);
+    if (exists) {
+      setNewTask({ ...newTask, assignees: newTask.assignees.filter((a: any) => a.email !== user.email) });
+    } else {
+      setNewTask({ ...newTask, assignees: [...newTask.assignees, user] });
+    }
   };
 
   return (
@@ -95,40 +114,37 @@ export default function Dashboard() {
 
         <div className="p-4 flex-1 overflow-y-auto space-y-6">
           <div>
-            <p className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Utama</p>
+            <p className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Main</p>
             <nav className="space-y-1">
-              <SidebarItem icon={<Home size={18} />} label="Beranda" />
-              <SidebarItem icon={<LayoutDashboard size={18} />} label="Papan Proyek" active />
-              <SidebarItem icon={<MessageSquare size={18} />} label="Pesan" badge="3" />
-              <SidebarItem icon={<Calendar size={18} />} label="Jadwal" />
+              <SidebarItem icon={<Home size={18} />} label="Home" />
+              <SidebarItem icon={<LayoutDashboard size={18} />} label="Project Board" active />
+              <SidebarItem icon={<MessageSquare size={18} />} label="Messages" badge="3" />
+              <SidebarItem icon={<Calendar size={18} />} label="Schedule" />
             </nav>
           </div>
 
           <div>
             <div className="px-2 flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              <span>Proyek Tim</span>
+              <span>Team Projects</span>
               <Plus size={14} className="cursor-pointer hover:text-foreground" />
             </div>
             <nav className="space-y-1">
-              <ProjectItem color="bg-primary" label="Aplikasi Mobile v2.0" active />
-              <ProjectItem color="bg-emerald-500" label="Redesain Website" />
-              <ProjectItem color="bg-amber-500" label="Kampanye Q3" />
-              <ProjectItem color="bg-purple-500" label="Integrasi Sistem" />
+              <ProjectItem color="bg-primary" label="Mobile App v2.0" active />
+              <ProjectItem color="bg-emerald-500" label="Website Redesign" />
+              <ProjectItem color="bg-amber-500" label="Q3 Campaign" />
+              <ProjectItem color="bg-purple-500" label="System Integration" />
             </nav>
           </div>
         </div>
 
         <div className="p-4 border-t border-border">
-          <nav className="space-y-1 mb-4">
-            <SidebarItem icon={<Settings size={18} />} label="Pengaturan" />
-          </nav>
           <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-card cursor-pointer transition-colors">
             <Avatar className="h-9 w-9 border border-border">
               <AvatarFallback className="bg-primary/20 text-primary">BS</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">Budi Santoso</p>
-              <p className="text-xs text-muted-foreground truncate">budi@perusahaan.com</p>
+              <p className="text-xs text-muted-foreground truncate">budi@company.com</p>
             </div>
           </div>
         </div>
@@ -142,7 +158,7 @@ export default function Dashboard() {
             <div className="relative w-64 md:w-96">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input 
-                placeholder="Cari tugas, proyek, atau komentar..." 
+                placeholder="Search tasks, projects, or comments..." 
                 className="pl-9 h-10 bg-card border-transparent focus-visible:ring-1"
               />
             </div>
@@ -158,19 +174,19 @@ export default function Dashboard() {
               <DialogTrigger asChild>
                 <Button className="hidden md:flex gap-2 shadow-lg shadow-primary/20">
                   <Plus className="w-4 h-4" />
-                  Tugas Baru
+                  New Task
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px] border-border bg-card">
+              <DialogContent className="sm:max-w-[600px] border-border bg-card">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-bold">Tambah Tugas Baru</DialogTitle>
+                  <DialogTitle className="text-2xl font-bold">Add New Task</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-6 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="title" className="text-sm font-medium">Judul Tugas</Label>
+                    <Label htmlFor="title" className="text-sm font-medium">Task Title</Label>
                     <Input 
                       id="title" 
-                      placeholder="Masukkan judul tugas..." 
+                      placeholder="Enter task title..." 
                       className="h-11 bg-background"
                       value={newTask.title}
                       onChange={(e) => setNewTask({...newTask, title: e.target.value})}
@@ -181,7 +197,7 @@ export default function Dashboard() {
                       <Label className="text-sm font-medium">Status</Label>
                       <Select value={newTask.columnId} onValueChange={(val) => setNewTask({...newTask, columnId: val})}>
                         <SelectTrigger className="h-11 bg-background">
-                          <SelectValue placeholder="Pilih status" />
+                          <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent className="bg-card border-border">
                           {initialColumns.map(col => (
@@ -191,10 +207,10 @@ export default function Dashboard() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium">Prioritas</Label>
+                      <Label className="text-sm font-medium">Priority</Label>
                       <Select value={newTask.priority} onValueChange={(val) => setNewTask({...newTask, priority: val})}>
                         <SelectTrigger className="h-11 bg-background">
-                          <SelectValue placeholder="Pilih prioritas" />
+                          <SelectValue placeholder="Select priority" />
                         </SelectTrigger>
                         <SelectContent className="bg-card border-border">
                           <SelectItem value="Low">Low</SelectItem>
@@ -204,20 +220,92 @@ export default function Dashboard() {
                       </Select>
                     </div>
                   </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Risk</Label>
+                      <Select value={newTask.risk} onValueChange={(val) => setNewTask({...newTask, risk: val})}>
+                        <SelectTrigger className="h-11 bg-background">
+                          <SelectValue placeholder="Select risk" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-card border-border">
+                          <SelectItem value="Highest">Highest</SelectItem>
+                          <SelectItem value="High">High</SelectItem>
+                          <SelectItem value="Medium">Medium</SelectItem>
+                          <SelectItem value="Low">Low</SelectItem>
+                          <SelectItem value="Lowest">Lowest</SelectItem>
+                          <SelectItem value="Not sure">Not sure</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Due Date & Time</Label>
+                      <Input 
+                        type="datetime-local" 
+                        className="h-11 bg-background"
+                        value={newTask.dueDate}
+                        onChange={(e) => setNewTask({...newTask, dueDate: e.target.value})}
+                      />
+                    </div>
+                  </div>
                   <div className="space-y-2">
-                    <Label htmlFor="description" className="text-sm font-medium">Deskripsi</Label>
+                    <Label className="text-sm font-medium">Members</Label>
+                    <div className="flex flex-wrap gap-2 min-h-[44px] p-2 rounded-md border border-input bg-background items-center">
+                      {newTask.assignees.map((a: any) => (
+                        <Badge key={a.email} variant="secondary" className="gap-1 pr-1">
+                          {a.name}
+                          <button onClick={() => toggleMember(a)} className="hover:text-destructive">
+                            <X size={14} />
+                          </button>
+                        </Badge>
+                      ))}
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full p-0">
+                            <Plus size={16} />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="p-0 w-[200px]" align="start">
+                          <Command>
+                            <CommandInput placeholder="Search member..." />
+                            <CommandList>
+                              <CommandEmpty>No member found.</CommandEmpty>
+                              <CommandGroup>
+                                {users.map((user) => (
+                                  <CommandItem
+                                    key={user.email}
+                                    onSelect={() => toggleMember(user)}
+                                    className="flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Avatar className="h-6 w-6">
+                                      <AvatarFallback>{user.name[0]}</AvatarFallback>
+                                    </Avatar>
+                                    <span>{user.name}</span>
+                                    {newTask.assignees.find((a: any) => a.email === user.email) && (
+                                      <CheckCircle2 size={14} className="ml-auto text-primary" />
+                                    )}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="description" className="text-sm font-medium">Description</Label>
                     <Textarea 
                       id="description" 
-                      placeholder="Tambahkan detail tugas..." 
-                      className="min-h-[120px] bg-background resize-none"
+                      placeholder="Add task details..." 
+                      className="min-h-[100px] bg-background resize-none"
                       value={newTask.description}
                       onChange={(e) => setNewTask({...newTask, description: e.target.value})}
                     />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="ghost" onClick={() => setIsAddModalOpen(false)}>Batal</Button>
-                  <Button onClick={handleAddTask}>Simpan Tugas</Button>
+                  <Button variant="ghost" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
+                  <Button onClick={handleAddTask}>Save Task</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -229,23 +317,20 @@ export default function Dashboard() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                <span>Proyek Tim</span>
+                <span>Team Projects</span>
                 <span>/</span>
-                <span className="text-foreground font-medium">Aplikasi Mobile v2.0</span>
+                <span className="text-foreground font-medium">Mobile App v2.0</span>
               </div>
-              <h1 className="text-3xl font-bold tracking-tight">Pengembangan Sprint 12</h1>
+              <h1 className="text-3xl font-bold tracking-tight">Sprint 12 Development</h1>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2 mr-4">
-                {[1, 2, 3, 4].map((i) => (
+                {users.map((user, i) => (
                   <Avatar key={i} className="border-2 border-background w-8 h-8">
-                    <AvatarFallback className="bg-slate-800 text-xs">U{i}</AvatarFallback>
+                    <AvatarFallback className="bg-slate-800 text-xs">{user.name[0]}</AvatarFallback>
                   </Avatar>
                 ))}
-                <div className="w-8 h-8 rounded-full border-2 border-background bg-card flex items-center justify-center text-xs text-muted-foreground z-10">
-                  +3
-                </div>
               </div>
               
               <Button variant="outline" size="sm" className="gap-2 h-9 bg-card">
@@ -254,7 +339,7 @@ export default function Dashboard() {
               </Button>
               <Button variant="outline" size="sm" className="gap-2 h-9 bg-card hidden md:flex">
                 <Settings className="w-4 h-4" />
-                Opsi
+                Options
               </Button>
             </div>
           </div>
@@ -301,7 +386,7 @@ export default function Dashboard() {
                     className="w-full mt-2 border border-dashed border-border text-muted-foreground hover:text-foreground hover:border-primary/50 h-10"
                   >
                     <Plus className="w-4 h-4 mr-2" />
-                    Tambah Tugas
+                    Add Task
                   </Button>
                 </div>
               </motion.div>
@@ -334,7 +419,7 @@ export default function Dashboard() {
                   <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
                     Task-{selectedTask.id}
                   </Badge>
-                  <span className="text-sm text-muted-foreground">Diperbarui 2 jam yang lalu</span>
+                  <span className="text-sm text-muted-foreground">Updated 2 hours ago</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
@@ -351,7 +436,7 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Type size={16} />
-                    <span className="text-xs font-semibold uppercase tracking-wider">Judul Tugas</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider">Task Title</span>
                   </div>
                   <h2 className="text-3xl font-bold leading-tight">{selectedTask.title}</h2>
                 </div>
@@ -360,12 +445,12 @@ export default function Dashboard() {
                   <div className="space-y-4">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <User size={16} />
-                      <span className="text-xs font-semibold uppercase tracking-wider">Penanggung Jawab</span>
+                      <span className="text-xs font-semibold uppercase tracking-wider">Assignees</span>
                     </div>
                     <div className="flex -space-x-2">
-                      {selectedTask.assignees.map((avatar: string, i: number) => (
+                      {selectedTask.assignees.map((user: any, i: number) => (
                         <Avatar key={i} className="border-2 border-card h-10 w-10">
-                          <AvatarFallback>U{i}</AvatarFallback>
+                          <AvatarFallback>{user.name[0]}</AvatarFallback>
                         </Avatar>
                       ))}
                       <Button variant="outline" size="icon" className="h-10 w-10 rounded-full border-dashed">
@@ -377,17 +462,22 @@ export default function Dashboard() {
                   <div className="space-y-4">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Tag size={16} />
-                      <span className="text-xs font-semibold uppercase tracking-wider">Label & Prioritas</span>
+                      <span className="text-xs font-semibold uppercase tracking-wider">Details</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Badge className="bg-primary/20 text-primary border-transparent hover:bg-primary/30">
+                      <Badge className="bg-primary/20 text-primary border-transparent">
                         {selectedTask.priority} Priority
                       </Badge>
-                      {selectedTask.tags.map((tag: string) => (
-                        <Badge key={tag} variant="secondary" className="bg-muted text-muted-foreground">
-                          {tag}
+                      <Badge variant="outline" className="border-amber-500/50 text-amber-500 bg-amber-500/5 gap-1">
+                        <ShieldAlert size={12} />
+                        Risk: {selectedTask.risk || 'Medium'}
+                      </Badge>
+                      {selectedTask.dueDate && (
+                        <Badge variant="outline" className="border-blue-500/50 text-blue-500 bg-blue-500/5 gap-1">
+                          <CalendarDays size={12} />
+                          {new Date(selectedTask.dueDate).toLocaleString()}
                         </Badge>
-                      ))}
+                      )}
                     </div>
                   </div>
                 </div>
@@ -395,11 +485,11 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <AlignLeft size={16} />
-                    <span className="text-xs font-semibold uppercase tracking-wider">Deskripsi</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider">Description</span>
                   </div>
                   <div className="bg-muted/30 rounded-xl p-4 border border-border/50">
                     <p className="text-sm text-foreground/80 leading-relaxed">
-                      {selectedTask.description || "Tidak ada deskripsi untuk tugas ini."}
+                      {selectedTask.description || "No description provided for this task."}
                     </p>
                   </div>
                 </div>
@@ -407,7 +497,7 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Paperclip size={16} />
-                    <span className="text-xs font-semibold uppercase tracking-wider">Lampiran ({selectedTask.attachments})</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider">Attachments ({selectedTask.attachments})</span>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="aspect-video bg-muted rounded-lg flex items-center justify-center border border-dashed border-border hover:border-primary/50 transition-colors cursor-pointer group">
@@ -424,7 +514,7 @@ export default function Dashboard() {
                     <AvatarFallback className="bg-primary/20 text-primary">BS</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 relative">
-                    <Input placeholder="Tulis komentar..." className="h-12 pr-12 bg-background border-border" />
+                    <Input placeholder="Write a comment..." className="h-12 pr-12 bg-background border-border" />
                     <Button variant="ghost" size="icon" className="absolute right-1 top-1 text-primary">
                       <MessageSquare size={18} />
                     </Button>
@@ -489,89 +579,18 @@ function TaskCard({ task }: { task: any }) {
       
       <h4 className="font-medium text-sm leading-snug mb-4 group-hover:text-primary transition-colors">{task.title}</h4>
       
-      <div className="flex items-center justify-between mt-auto">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          {task.comments > 0 && (
-            <div className="flex items-center gap-1.5 text-xs">
-              <MessageSquare size={14} />
-              <span>{task.comments}</span>
-            </div>
-          )}
-          {task.attachments > 0 && (
-            <div className="flex items-center gap-1.5 text-xs">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              <span>{task.attachments}</span>
-            </div>
-          )}
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${priorityColor}`}>
-            {task.priority}
-          </span>
-          <div className="flex -space-x-2">
-            {task.assignees.map((_: any, i: number) => (
-              <Avatar key={i} className="w-6 h-6 border-2 border-card">
-                <AvatarFallback className="bg-muted text-[10px] text-foreground">A{i}</AvatarFallback>
-              </Avatar>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Subcomponents
-function SidebarItem({ icon, label, active, badge }: { icon: React.ReactNode, label: string, active?: boolean, badge?: string }) {
-  return (
-    <a href="#" className={`flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${active ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-card hover:text-foreground'}`}>
-      <div className="flex items-center gap-3">
-        {icon}
-        <span className="text-sm">{label}</span>
-      </div>
-      {badge && (
-        <span className="bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded-full">
-          {badge}
+      <div className="flex flex-wrap gap-2 mb-4">
+        <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${priorityColor}`}>
+          {task.priority}
         </span>
-      )}
-    </a>
-  );
-}
-
-function ProjectItem({ color, label, active }: { color: string, label: string, active?: boolean }) {
-  return (
-    <a href="#" className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${active ? 'bg-card text-foreground font-medium' : 'text-muted-foreground hover:bg-card/50 hover:text-foreground'}`}>
-      <div className={`w-2 h-2 rounded-full ${color}`}></div>
-      <span className="text-sm truncate">{label}</span>
-    </a>
-  );
-}
-
-function TaskCard({ task }: { task: any }) {
-  const priorityColor = {
-    High: "text-destructive border-destructive/20 bg-destructive/10",
-    Medium: "text-amber-500 border-amber-500/20 bg-amber-500/10",
-    Low: "text-blue-500 border-blue-500/20 bg-blue-500/10"
-  }[task.priority] || "text-slate-500 border-slate-500/20 bg-slate-500/10";
-
-  return (
-    <div className="bg-card border border-border rounded-xl p-4 cursor-grab hover:border-primary/50 transition-colors shadow-sm group">
-      <div className="flex justify-between items-start mb-3">
-        <div className="flex flex-wrap gap-2">
-          {task.tags.map((tag: string) => (
-            <span key={tag} className="text-[10px] font-medium px-2 py-1 rounded bg-secondary text-secondary-foreground">
-              {tag}
-            </span>
-          ))}
-        </div>
-        <button className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-          <MoreHorizontal size={16} />
-        </button>
+        {task.risk && (
+          <span className="text-[10px] font-bold px-2 py-1 rounded-md border border-amber-500/20 bg-amber-500/10 text-amber-500 flex items-center gap-1">
+            <ShieldAlert size={10} />
+            {task.risk}
+          </span>
+        )}
       </div>
-      
-      <h4 className="font-medium text-sm leading-snug mb-4">{task.title}</h4>
-      
+
       <div className="flex items-center justify-between mt-auto">
         <div className="flex items-center gap-3 text-muted-foreground">
           {task.comments > 0 && (
@@ -580,22 +599,19 @@ function TaskCard({ task }: { task: any }) {
               <span>{task.comments}</span>
             </div>
           )}
-          {task.attachments > 0 && (
+          {task.dueDate && (
             <div className="flex items-center gap-1.5 text-xs">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              <span>{task.attachments}</span>
+              <Clock size={14} />
+              <span className="text-[10px]">{new Date(task.dueDate).toLocaleDateString()}</span>
             </div>
           )}
         </div>
         
         <div className="flex items-center gap-2">
-          <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${priorityColor}`}>
-            {task.priority}
-          </span>
           <div className="flex -space-x-2">
-            {task.assignees.map((_: any, i: number) => (
+            {task.assignees.map((user: any, i: number) => (
               <Avatar key={i} className="w-6 h-6 border-2 border-card">
-                <AvatarFallback className="bg-muted text-[10px] text-foreground">A{i}</AvatarFallback>
+                <AvatarFallback className="bg-muted text-[10px] text-foreground">{user.name[0]}</AvatarFallback>
               </Avatar>
             ))}
           </div>
