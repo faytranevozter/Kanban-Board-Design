@@ -96,6 +96,39 @@ export default function Dashboard() {
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newTask, setNewTask] = useState<any>({ title: '', columnId: 'todo', priority: 'Medium', risk: 'Not sure', dueDate: '', description: '', assignees: [] });
+  const [checklists, setChecklists] = useState<any>({});
+  const [isChecklistDialogOpen, setIsChecklistDialogOpen] = useState(false);
+  const [newChecklistName, setNewChecklistName] = useState("");
+
+  const addChecklist = () => {
+    if (!newChecklistName || !selectedTask) return;
+    const taskId = selectedTask.id;
+    const newChecklist = {
+      id: Math.random().toString(36).substr(2, 9),
+      name: newChecklistName,
+      items: []
+    };
+    setChecklists({
+      ...checklists,
+      [taskId]: [...(checklists[taskId] || []), newChecklist]
+    });
+    setNewChecklistName("");
+    setIsChecklistDialogOpen(false);
+  };
+
+  const addChecklistItem = (checklistId: string) => {
+    const taskId = selectedTask.id;
+    const taskChecklists = [...(checklists[taskId] || [])];
+    const checklistIndex = taskChecklists.findIndex(c => c.id === checklistId);
+    if (checklistIndex === -1) return;
+
+    taskChecklists[checklistIndex].items.push({
+      id: Math.random().toString(36).substr(2, 9),
+      text: "New Item",
+      completed: false
+    });
+    setChecklists({ ...checklists, [taskId]: taskChecklists });
+  };
 
   const handleAddTask = () => {
     if (!newTask.title) return;
@@ -435,15 +468,50 @@ export default function Dashboard() {
               className="fixed right-0 top-0 bottom-0 w-full max-w-2xl bg-card border-l border-border z-[101] shadow-2xl flex flex-col"
             >
               {/* Modal Header */}
-              <div className="h-16 flex items-center justify-between px-6 border-b border-border">
-                <div className="flex items-center gap-4">
-                  <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                    Task-{selectedTask.id}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">Updated 2 hours ago</span>
+              <div className="h-20 flex items-center justify-between px-8 border-b border-border bg-card/50">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 size={18} className="text-emerald-500" />
+                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold">
+                      TASK-{selectedTask.id}
+                    </Badge>
+                  </div>
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium ml-7">IN LIST "{initialColumns.find(c => c.id === selectedTask.columnId)?.title}"</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                  <Dialog open={isChecklistDialogOpen} onOpenChange={setIsChecklistDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-9 gap-2 bg-background font-semibold">
+                        <CheckCircle2 size={16} />
+                        Checklist
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[400px]">
+                      <DialogHeader>
+                        <DialogTitle>Add Checklist</DialogTitle>
+                      </DialogHeader>
+                      <div className="py-4 space-y-4">
+                        <div className="space-y-2">
+                          <Label>Title</Label>
+                          <Input 
+                            value={newChecklistName} 
+                            onChange={(e) => setNewChecklistName(e.target.value)}
+                            placeholder="Checklist"
+                            className="h-11"
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button onClick={addChecklist}>Add</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                  <Button variant="outline" size="sm" className="h-9 gap-2 bg-background font-semibold">
+                    <Paperclip size={16} />
+                    Attachment
+                  </Button>
+                  <div className="w-px h-6 bg-border mx-2" />
+                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive transition-colors">
                     <Trash2 size={18} />
                   </Button>
                   <Button variant="ghost" size="icon" onClick={() => setSelectedTask(null)} className="text-muted-foreground hover:text-foreground">
@@ -462,58 +530,134 @@ export default function Dashboard() {
                   <h2 className="text-3xl font-bold leading-tight">{selectedTask.title}</h2>
                 </div>
 
-                <div className="grid grid-cols-2 gap-12">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <User size={16} />
-                      <span className="text-xs font-semibold uppercase tracking-wider">Assignees</span>
+                  <div className="grid grid-cols-3 gap-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <User size={14} />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Members</span>
+                      </div>
+                      <div className="flex -space-x-2">
+                        {selectedTask.assignees.map((user: any, i: number) => (
+                          <Avatar key={i} className="border-2 border-card h-8 w-8">
+                            <AvatarFallback className="text-[10px]">{user.name[0]}</AvatarFallback>
+                          </Avatar>
+                        ))}
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-dashed">
+                          <Plus size={14} />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex -space-x-2">
-                      {selectedTask.assignees.map((user: any, i: number) => (
-                        <Avatar key={i} className="border-2 border-card h-10 w-10">
-                          <AvatarFallback>{user.name[0]}</AvatarFallback>
-                        </Avatar>
-                      ))}
-                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-full border-dashed">
-                        <Plus size={16} />
-                      </Button>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Tag size={14} />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Labels</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {selectedTask.tags.map((tag: string) => (
+                          <Badge key={tag} className="bg-blue-500/10 text-blue-500 border-blue-500/20 hover:bg-blue-500/20 transition-colors text-[10px] h-6">
+                            {tag}
+                          </Badge>
+                        ))}
+                        <Button variant="outline" size="icon" className="h-6 w-6 rounded-md border-dashed">
+                          <Plus size={12} />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <CalendarDays size={14} />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Due Date</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="outline" size="sm" className="h-8 text-[10px] gap-2 bg-muted/30">
+                          {selectedTask.dueDate ? new Date(selectedTask.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Set date'}
+                          <ChevronDown size={12} />
+                        </Button>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Tag size={16} />
-                      <span className="text-xs font-semibold uppercase tracking-wider">Details</span>
+                  <div className="grid grid-cols-2 gap-12">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <ShieldAlert size={14} />
+                        <span className="text-xs font-semibold uppercase tracking-wider">Risk Level</span>
+                      </div>
+                      <Badge variant="outline" className="border-amber-500/50 text-amber-500 bg-amber-500/5 gap-2 py-1.5 px-3">
+                        <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                        {selectedTask.risk || 'Medium'}
+                      </Badge>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge className="bg-primary/20 text-primary border-transparent">
-                        {selectedTask.priority} Priority
+
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <LayoutDashboard size={14} />
+                        <span className="text-xs font-semibold uppercase tracking-wider">Priority</span>
+                      </div>
+                      <Badge className="bg-primary/20 text-primary border-transparent py-1.5 px-3">
+                        {selectedTask.priority}
                       </Badge>
-                      <Badge variant="outline" className="border-amber-500/50 text-amber-500 bg-amber-500/5 gap-1">
-                        <ShieldAlert size={12} />
-                        Risk: {selectedTask.risk || 'Medium'}
-                      </Badge>
-                      {selectedTask.dueDate && (
-                        <Badge variant="outline" className="border-blue-500/50 text-blue-500 bg-blue-500/5 gap-1">
-                          <CalendarDays size={12} />
-                          {new Date(selectedTask.dueDate).toLocaleString()}
-                        </Badge>
-                      )}
                     </div>
                   </div>
-                </div>
 
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <AlignLeft size={16} />
                     <span className="text-xs font-semibold uppercase tracking-wider">Description</span>
                   </div>
-                  <div className="bg-muted/30 rounded-xl p-4 border border-border/50">
+                  <div className="bg-muted/30 rounded-xl p-6 border border-border/50 group relative">
                     <p className="text-sm text-foreground/80 leading-relaxed">
                       {selectedTask.description || "No description provided for this task."}
                     </p>
+                    <Button variant="secondary" size="sm" className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity h-8 font-semibold">
+                      Edit
+                    </Button>
                   </div>
                 </div>
+
+                {/* Checklists */}
+                {(checklists[selectedTask.id] || []).map((checklist: any) => (
+                  <div key={checklist.id} className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <CheckCircle2 size={16} />
+                        <span className="text-sm font-bold text-foreground">{checklist.name}</span>
+                      </div>
+                      <Button variant="ghost" size="sm" className="h-8 text-muted-foreground hover:text-destructive font-semibold">
+                        Delete
+                      </Button>
+                    </div>
+                    
+                    <div className="space-y-3 pl-6">
+                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold">
+                        <span>0%</span>
+                        <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                          <div className="h-full bg-primary w-0 transition-all duration-500" />
+                        </div>
+                      </div>
+
+                      {checklist.items.map((item: any) => (
+                        <div key={item.id} className="flex items-center gap-3 group">
+                          <div className="w-5 h-5 rounded border border-border flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
+                            {item.completed && <CheckCircle2 size={12} className="text-primary" />}
+                          </div>
+                          <span className="text-sm flex-1">{item.text}</span>
+                        </div>
+                      ))}
+
+                      <Button 
+                        variant="secondary" 
+                        size="sm" 
+                        onClick={() => addChecklistItem(checklist.id)}
+                        className="h-9 px-4 font-semibold"
+                      >
+                        Add an item
+                      </Button>
+                    </div>
+                  </div>
+                ))}
 
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-muted-foreground">
